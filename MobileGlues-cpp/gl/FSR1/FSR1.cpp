@@ -508,12 +508,12 @@ void CheckResolutionChange(EGLDisplay display, EGLSurface surface) {
         FSR1_Context::g_resolutionChanged = false;
         GLsizei width = FSR1_Context::g_pendingWidth;
         GLsizei height = FSR1_Context::g_pendingHeight;
-        FSR1_Context::g_renderWidth = width;
-        FSR1_Context::g_renderHeight = height;
+        FSR1_Context::g_targetWidth = width;
+        FSR1_Context::g_targetHeight = height;
 
-        CalculateTargetResolution(global_settings.fsr1_setting, width, height,
-                                  reinterpret_cast<int*>(&FSR1_Context::g_targetWidth),
-                                  reinterpret_cast<int*>(&FSR1_Context::g_targetHeight));
+        CalculateRenderResolution(global_settings.fsr1_setting, width, height,
+                                  reinterpret_cast<int*>(&FSR1_Context::g_renderWidth),
+                                  reinterpret_cast<int*>(&FSR1_Context::g_renderHeight));
         RecreateFSRFBO();
     }
     // No glViewport here. This runs immediately after ApplyFSR and the swap, and
@@ -524,7 +524,7 @@ void CheckResolutionChange(EGLDisplay display, EGLSurface surface) {
 }
 
 void OnResize(int width, int height) {
-    if (FSR1_Context::g_renderWidth == width && FSR1_Context::g_renderHeight == height) return;
+    if (FSR1_Context::g_targetWidth == width && FSR1_Context::g_targetHeight == height) return;
 
     FSR1_Context::g_pendingWidth = width;
     FSR1_Context::g_pendingHeight = height;
