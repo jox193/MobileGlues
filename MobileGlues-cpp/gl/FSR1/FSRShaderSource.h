@@ -3898,17 +3898,13 @@ AF4 FsrEasuBF(AF2 p) { AF4 res = textureGather(uInputTex, p, 2); return res; }
 
 void main() {
     ivec2 texSize = textureSize(uInputTex, 0);
-    vec2 inputTexCoord = vTexCoord * (vec2(texSize) / uViewportSize);
     AU2 ip = AU2(gl_FragCoord.xy);
-    
+
     AF1 inputViewportInPixelsX = uViewportSize.x;
     AF1 inputViewportInPixelsY = uViewportSize.y;
-    AF1 outputSizeInPixelsX = float(texSize.x);
-    AF1 outputSizeInPixelsY = float(texSize.y);
-    
-    A_STATIC const AF1 sharpness = 0.2; // 0.0-1.0
-    A_STATIC const AF3 lumaWeight = AF3(0.2126, 0.7152, 0.0722);
-    
+    AF1 outputSizeInPixelsX = 1.0 / max(uConst0.z, 1e-6);
+    AF1 outputSizeInPixelsY = 1.0 / max(uConst0.w, 1e-6);
+
     AU4 const0;
     AU4 const1;
     AU4 const2;
@@ -3916,30 +3912,16 @@ void main() {
     FsrEasuCon(
         const0, const1, const2, const3,
         inputViewportInPixelsX, inputViewportInPixelsY,
-        inputViewportInPixelsX, inputViewportInPixelsY,
+        float(texSize.x), float(texSize.y),
         outputSizeInPixelsX, outputSizeInPixelsY
     );
-    
+
     AF3 color;
     FsrEasuF(
         color,
         ip,
         const0, const1, const2, const3
     );
-    
-    A_STATIC const AF1 rcasAt = 0.25;
-    AU4 con;
-    FsrRcasCon(con, rcasAt);
-    
-    AF3 sharpenedColor;
-    FsrRcasF(
-        sharpenedColor.r,
-        sharpenedColor.g,
-        sharpenedColor.b,
-        ip,
-        con
-    );
 
-    
-    oFragColor = vec4(sharpenedColor, 1.0);
+    oFragColor = vec4(color, 1.0);
 })fsr_glsl";

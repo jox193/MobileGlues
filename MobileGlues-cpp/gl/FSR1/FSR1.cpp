@@ -226,6 +226,8 @@ GLuint CompileFSRShader() {
         char log[512];
         glGetShaderInfoLog(vs, 512, nullptr, log);
         LOG_F("Vertex shader error: %s\n", log);
+        glDeleteShader(vs);
+        glDeleteProgram(program);
         return 0;
     }
 
@@ -239,6 +241,9 @@ GLuint CompileFSRShader() {
         char log[512];
         glGetShaderInfoLog(fs, 512, nullptr, log);
         LOG_F("Fragment shader error: %s\n", log);
+        glDeleteShader(vs);
+        glDeleteShader(fs);
+        glDeleteProgram(program);
         return 0;
     }
 
@@ -251,6 +256,9 @@ GLuint CompileFSRShader() {
         char log[512];
         glGetProgramInfoLog(program, 512, nullptr, log);
         LOG_F("Program link error: %s\n", log);
+        glDeleteShader(vs);
+        glDeleteShader(fs);
+        glDeleteProgram(program);
         return 0;
     }
 
@@ -367,8 +375,8 @@ void RecreateFSRFBO() {
 
     GLES.glGenTextures(1, &FSR1_Context::g_renderTexture);
     GLES.glBindTexture(GL_TEXTURE_2D, FSR1_Context::g_renderTexture);
-    GLES.glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, FSR1_Context::g_renderWidth, FSR1_Context::g_renderHeight, 0,
-                      GL_RGBA, GL_FLOAT, nullptr);
+    GLES.glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, FSR1_Context::g_renderWidth, FSR1_Context::g_renderHeight, 0,
+                      GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
     GLES.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     GLES.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     GLES.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -437,8 +445,6 @@ void ApplyFSR() {
 
     GLES.glBindFramebuffer(GL_FRAMEBUFFER, FSR1_Context::g_targetFBO);
     GLES.glViewport(0, 0, FSR1_Context::g_targetWidth, FSR1_Context::g_targetHeight);
-    GLES.glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-    GLES.glClear(GL_COLOR_BUFFER_BIT);
 
     GLES.glUseProgram(FSR1_Context::g_fsrProgram);
 
