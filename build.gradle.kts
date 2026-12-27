@@ -10,6 +10,14 @@ android {
         minSdk = 21
 
         ndkVersion = "27.3.13750724"
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
+        externalNativeBuild {
+            cmake {
+                arguments += listOf("-DCMAKE_BUILD_TYPE=Release")
+            }
+        }
     }
 
     buildTypes {
