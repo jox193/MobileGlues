@@ -1,0 +1,51 @@
+name: Build MobileGlues Android (arm64-v8a)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'MobileGlues-cpp/**'
+      - 'build.gradle.kts'
+      - '.github/workflows/build-android.yml'
+
+jobs:
+  build-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Android NDK r27
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r27c
+          add-to-path: false
+
+      - name: Configure & Build libmobileglues.so (arm64-v8a Release)
+        env:
+          NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          cmake -S MobileGlues-cpp -B build-arm64 -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$NDK_ROOT/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-21 \
+            -DANDROID_STL=c++_static \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-arm64 --config Release --parallel $(nproc)
+
+      - name: Collect libmobileglues.so
+        run: |
+          mkdir -p out
+          cp build-arm64/libmobileglues.so out/libmobileglues.so
+          ls -lh out/libmobileglues.so
+
+      - name: Upload libmobileglues.so
+        uses: actions/upload-artifact@v4
+        with:
+          name: libmobileglues-arm64-v8a
+          path: out/libmobileglues.so
+          if-no-files-found: error
